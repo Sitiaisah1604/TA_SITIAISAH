@@ -1,0 +1,41 @@
+@extends('layouts.app')
+@section('title','Daftar SDG')
+@section('content')
+<div class="page-top">
+  <h1 class="page-title">Daftar SDG</h1>
+  <div class="breadcrumb"><a href="{{ route('portofolio') }}"><i class="fa-solid fa-house"></i></a><span>/</span><span>Daftar SDG</span></div>
+</div>
+
+<div class="search-row">
+  <input type="text" class="search-input" placeholder="Cari" id="si">
+  <select class="search-sel"><option>Semua</option></select>
+  <button class="search-btn" onclick="document.querySelectorAll('tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(document.getElementById('si').value.toLowerCase())?'':'none')">Cari</button>
+</div>
+<div class="card" style="max-width:700px;">
+  <div class="table-wrap"><table>
+    <thead><tr><th>No</th><th>Nama SDG</th><th>Warna</th><th>Aksi</th></tr></thead>
+    <tbody>
+    @forelse($items as $item)
+    <tr><td>{{$item->nomor}}</td><td>{{$item->nama}}</td><td><span style="display:inline-block;width:18px;height:18px;border-radius:4px;background:{{$item->warna??'#ccc'}};"></span></td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="tool-btn btn-xs"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <a href="{{ route('admin.sdg.edit',$item->id) }}" class="tool-btn btn-xs"><i class="fa-solid fa-pen"></i></a>
+        <form action="{{ route('admin.sdg.destroy',$item->id) }}" method="POST" onsubmit="return confirm('Hapus?')">@csrf @method('DELETE')<button type="submit" class="tool-btn btn-xs" style="color:#dc2626;"><i class="fa-solid fa-trash"></i></button></form>
+      </div></td>
+    </tr>
+    @empty
+    <tr><td colspan="10" style="text-align:center;padding:36px;color:var(--muted);">Belum ada data.</td></tr>
+    @endforelse
+    </tbody>
+  </table></div>
+  <div class="pagi" style="margin:0;border:none;border-top:1px solid var(--border);">
+    <span>Halaman</span><button class="pagi-btn"><i class="fa-solid fa-angles-left"></i></button><button class="pagi-btn"><i class="fa-solid fa-angle-left"></i></button>
+    <input class="pagi-num" type="number" value="{{ $items->currentPage() }}">
+    <button class="pagi-btn"><i class="fa-solid fa-angle-right"></i></button><button class="pagi-btn"><i class="fa-solid fa-angles-right"></i></button>
+    <span>dari {{ $items->lastPage() }}</span>
+    <span style="margin-left:8px;">Data {{ $items->firstItem()??0 }} ke {{ $items->lastItem()??0 }} dari {{ $items->total() }}</span>
+    <select class="pagi-perpage" style="margin-left:auto;"><option>20</option></select>
+    <a href="{{ route('admin.sdg.create') }}" class="pagi-btn" style="width:auto;padding:0 10px;text-decoration:none;"><i class="fa-solid fa-plus"></i></a>
+  </div>
+</div>
+@endsection
